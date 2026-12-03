@@ -56,11 +56,22 @@ npm run dev
 
 ### 1. База данных Supabase
 
-1. Зарегистрироваться на https://supabase.com и создать проект (регион: Frankfurt, он ближе всего).
-2. Открыть **SQL Editor**, вставить содержимое `supabase/migrations/0001_init.sql`, нажать **Run**.
-3. Так же выполнить `supabase/seed.sql` (стартовые категории, регионы и демо-исполнители).
+Проект уже создан на почту ОсОО «ЭРК Групп»: `https://mghxfpvyxjatcjiacvvl.supabase.co`.
+Таблицы создаются один раз, вручную, примерно за 5 минут:
+
+1. Войти на https://supabase.com/dashboard и открыть проект.
+2. Слева **SQL Editor** → **New query**. Вставить весь текст файла
+   `supabase/migrations/0001_init.sql`, нажать **Run**. Внизу должно быть `Success. No rows returned`.
+3. Новый запрос, так же выполнить `supabase/migrations/0002_grants.sql` (открывает таблицы для сайта).
+   Без этого шага сайт получит ошибку `permission denied`.
+4. Новый запрос, так же выполнить `supabase/seed.sql` (стартовые категории, регионы и демо-исполнители).
    Позже демо-исполнителей можно удалить в **Table Editor → providers**.
-4. В **Project Settings → API** скопировать `Project URL` и ключ `service_role`.
+5. Проверка: **Table Editor** → в списке есть `markets`, `regions`, `categories`, `providers`, `requests`.
+6. **Project Settings → API Keys** → вкладка с секретными ключами (**Secret keys**) →
+   скопировать ключ `sb_secret_...`. Это пароль от базы: его вставляют только в Vercel
+   (переменная `SUPABASE_SECRET_KEY`), не в чат и не в GitHub.
+
+Ключ `sb_publishable_...` сайту сейчас не нужен: все запросы к базе идут с сервера.
 
 ### 2. Telegram-бот
 
@@ -71,7 +82,7 @@ npm run dev
 
 1. Зарегистрироваться на https://vercel.com через GitHub и импортировать этот репозиторий.
 2. В **Settings → Environment Variables** добавить значения из `.env.example`:
-   `NEXT_PUBLIC_MARKET`, `NEXT_PUBLIC_SITE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`,
+   `NEXT_PUBLIC_MARKET`, `NEXT_PUBLIC_SITE_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`,
    `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `NEXT_PUBLIC_TELEGRAM_BOT_USERNAME`.
 3. Нажать **Redeploy**.
 4. Подключить бота к сайту: открыть в браузере ссылку (подставить свои значения):

@@ -11,11 +11,15 @@ export const MARKET = process.env.NEXT_PUBLIC_MARKET ?? "kg";
 
 let client: SupabaseClient | null | undefined;
 
-/** Серверный клиент Supabase. Ключ service_role никогда не уходит в браузер. */
+/**
+ * Серверный клиент Supabase. Секретный ключ никогда не уходит в браузер.
+ * Новый формат ключа (sb_secret_...) берётся из SUPABASE_SECRET_KEY,
+ * старый service_role из SUPABASE_SERVICE_ROLE_KEY оставлен для совместимости.
+ */
 function db(): SupabaseClient | null {
   if (client !== undefined) return client;
   const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
   client = url && key ? createClient(url, key, { auth: { persistSession: false } }) : null;
   return client;
 }

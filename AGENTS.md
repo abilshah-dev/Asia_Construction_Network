@@ -14,5 +14,6 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Все обращения к данным только через `src/lib/data.ts`. Без Supabase он отдаёт демо-данные, этот режим должен продолжать работать.
 - Любой новый текст интерфейса добавлять сразу в `messages/ru.json` и `messages/ky.json`.
 - Изменения схемы базы: новый файл `supabase/migrations/000N_*.sql`, старые не править. Новые таблицы с данными рынка содержат `market_code`.
-- Ключ `SUPABASE_SERVICE_ROLE_KEY` используется только на сервере.
+- Секретный ключ Supabase (`SUPABASE_SECRET_KEY`, раньше `SUPABASE_SERVICE_ROLE_KEY`) используется только на сервере.
+- Новая таблица в `public` недоступна через API без `grant`: добавлять grant для `service_role` (и `anon` только для публичного чтения) в той же миграции.
 - Перед коммитом: `npm run lint` и `npm run build`.
