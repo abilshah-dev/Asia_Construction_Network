@@ -25,14 +25,15 @@ const rows = (table: string, items: Record<string, unknown>[], key?: string) => 
 };
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-const providerRows = providers.map(({ category_ids, region_ids, ...p }) => ({ ...p, status: "published" }));
+const providerRows = providers.map(({ category_ids, region_ids, ...p }) => ({ ...p, experience: p.experience ?? "", status: "published" }));
 
 const sql = [
   "-- Сгенерировано scripts/make-seed.ts. Не править руками.\n-- Можно запускать повторно: справочники обновятся, демо-исполнители не задублируются.",
   rows("markets", markets, "code"),
   rows("regions", regions, "id"),
   rows("categories", categories, "id"),
-  rows("providers", providerRows),
+  // Демо-исполнители обновляются по id (например, новый тип или опыт), новые добавляются.
+  rows("providers", providerRows, "id"),
   rows("provider_categories", providers.flatMap((p) => p.category_ids.map((id) => ({ provider_id: p.id, category_id: id })))),
   rows("provider_regions", providers.flatMap((p) => p.region_ids.map((id) => ({ provider_id: p.id, region_id: id })))),
   "select setval('regions_id_seq', (select max(id) from regions));",

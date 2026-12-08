@@ -123,11 +123,27 @@ export async function createRequest(input: NewRequest, source: "web" | "telegram
   if (error) throw error;
 }
 
-/** Анкета исполнителя. Попадает в базу со статусом pending и ждёт проверки. */
+const DOCUMENTS_BUCKET = "provider-documents";
+
+const EXT: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "application/pdf": "pdf",
+};
+
+/**
+ * Анкета исполнителя. Попадает в базу со статусом pending и ждёт проверки.
+ * Документы кладутся в закрытый бакет Storage, ссылки на них в provider_documents.
+ * Если хотя бы один файл не загрузился, анкета удаляется целиком, чтобы повторная отправка не создала дубль.
+ */
 export async function createProviderApplication(input: NewProvider) {
   const s = db();
   if (!s) {
-    console.log("[demo] новая анкета исполнителя", input);
+    console.log("[demo] новая анкета исполнителя", {
+      ...input,
+      documents: input.documents.map((d) => ({ kind: d.kind, name: d.file.name, size: d.file.size })),
+    });
     return;
   }
   const ids = await idsBySlug(input.category_slug, input.region_slug);
@@ -141,11 +157,45 @@ export async function createProviderApplication(input: NewProvider) {
       telegram_username: input.telegram_username || null,
       description_ru: input.description,
       description_ky: input.description,
+      experience_years: input.experience_years,
+      experience: input.experience,
       status: "pending",
     })
     .select("id")
     .single();
   if (error) throw error;
-  if (ids.category_id) await s.from("provider_categories").insert({ provider_id: data.id, category_id: ids.category_id });
-  if (ids.region_id) await s.from("provider_regions").insert({ provider_id: data.id, region_id: ids.region_id });
+  const providerId: string = data.id;
+
+  const uploaded: string[] = [];
+  try {
+    if (ids.category_id) {
+      const r = await s.from("provider_categories").insert({ provider_id: providerId, category_id: ids.category_id });
+      if (r.error) throw r.error;
+    }
+    if (ids.region_id) {
+      const r = await s.from("provider_regions").insert({ provider_id: providerId, region_id: ids.region_id });
+      if (r.error) throw r.error;
+    }
+    for (const { kind, file } of input.documents) {
+      // Имя файла от пользователя в путь не берём: кириллица и пробелы ломают ключи Storage.
+      const path = `${providerId}/${kind}-${crypto.randomUUID()}.${EXT[file.type] ?? "bin"}`;
+      const up = await s.storage.from(DOCUMENTS_BUCKET).upload(path, file, { contentType: file.type });
+      if (up.error) throw up.error;
+      uploaded.push(path);
+      const r = await s.from("provider_documents").insert({
+        market_code: MARKET,
+        provider_id: providerId,
+        kind,
+        storage_path: path,
+        file_name: file.name.slice(0, 200),
+        mime_type: file.type,
+        size_bytes: file.size,
+      });
+      if (r.error) throw r.error;
+    }
+  } catch (e) {
+    if (uploaded.length) await s.storage.from(DOCUMENTS_BUCKET).remove(uploaded);
+    await s.from("providers").delete().eq("id", providerId);
+    throw e;
+  }
 }

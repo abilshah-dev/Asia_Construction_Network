@@ -45,6 +45,11 @@ export const categories: Category[] = [
   { id: 21, slug: "hydraulic-engineer", kind: "specialist", icon: "💧", name_ru: "Инженер-гидротехник", name_ky: "Гидротехник инженер" },
   { id: 22, slug: "structural-engineer", kind: "specialist", icon: "📏", name_ru: "Инженер-конструктор", name_ky: "Конструктор инженер" },
   { id: 23, slug: "estimator", kind: "specialist", icon: "🧮", name_ru: "Сметчик", name_ky: "Сметачы" },
+  // Аренда: то, что берут на время стройки. Кыргызские названия переведены ИИ, нужна проверка.
+  { id: 24, slug: "formwork-rental", kind: "rental", icon: "🧱", name_ru: "Опалубка", name_ky: "Опалубка" },
+  { id: 25, slug: "scaffolding-rental", kind: "rental", icon: "🪜", name_ru: "Строительные леса", name_ky: "Курулуш тепкичтери (леса)" },
+  { id: 26, slug: "tools-rental", kind: "rental", icon: "🛠️", name_ru: "Инструменты", name_ky: "Куралдар" },
+  { id: 27, slug: "equipment-rental", kind: "rental", icon: "⚙️", name_ru: "Оборудование (генераторы, виброплиты, бетономешалки)", name_ky: "Жабдуулар (генераторлор, вибро-плиталар, бетон аралаштыргычтар)" },
 ];
 
 export const providers: Provider[] = [
@@ -203,7 +208,7 @@ export const providers: Provider[] = [
   {
     id: "d1a7c1e2-0000-4000-8000-000000000009",
     market_code: "kg",
-    type: "specialist",
+    type: "engineer",
     name: "Нурлан, геодезист",
     description_ru: "Вынос осей и границ участка, исполнительная съёмка, топосъёмка. Свой тахеометр и GPS.",
     description_ky: "Огуларды жана жер тилкесинин чектерин белгилөө, аткаруу жана топографиялык тартуу. Өз тахеометрим жана GPS бар.",
@@ -211,6 +216,7 @@ export const providers: Provider[] = [
     telegram_username: null,
     whatsapp: "+996700000009",
     experience_years: 11,
+    experience: "2015–2020: геодезист в строительной компании (жилые дома в Бишкеке). С 2020 работаю частно: разбивка осей, топосъёмка участков.",
     price_from: 5000,
     price_unit_ru: "за выезд",
     price_unit_ky: "чыгуу үчүн",
@@ -218,5 +224,24 @@ export const providers: Provider[] = [
     rating: 4.8,
     category_ids: [16],
     region_ids: [1, 2, 4],
+  },
+  {
+    id: "d1a7c1e2-0000-4000-8000-000000000010",
+    market_code: "kg",
+    type: "rental",
+    name: "Прокат «Леса и опалубка»",
+    description_ru: "Аренда строительных лесов, щитовой опалубки, виброплит и генераторов. Доставка по Бишкеку и Чуйской области.",
+    description_ky: "Курулуш тепкичтерин, калканчалуу опалубканы, вибро-плиталарды жана генераторлорду ижарага берүү. Бишкек жана Чүй облусу боюнча жеткирүү.",
+    phone: "+996 700 000 010",
+    telegram_username: null,
+    whatsapp: "+996700000010",
+    experience_years: 6,
+    price_from: 40,
+    price_unit_ru: "за м² лесов в сутки",
+    price_unit_ky: "тепкичтин м² суткасына",
+    verified: false,
+    rating: 4.5,
+    category_ids: [24, 25, 27],
+    region_ids: [1, 2],
   },
 ];
