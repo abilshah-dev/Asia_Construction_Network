@@ -1,3 +1,4 @@
+import { CategoryOptions } from "@/components/CategoryOptions";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ActionForm, Field } from "@/components/ActionForm";
 import { submitRequest } from "@/lib/actions";
@@ -25,9 +26,7 @@ export default async function RequestPage({ searchParams }: PageProps<"/request"
           <Field label={t("category")}>
             <select name="category" defaultValue={String(params.category ?? "")} className="field">
               <option value="">—</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.slug}>{c.icon} {localized(c, "name", locale)}</option>
-              ))}
+              <CategoryOptions categories={categories} />
             </select>
           </Field>
           <Field label={t("region")}>

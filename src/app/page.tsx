@@ -2,13 +2,7 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { SearchForm } from "@/components/SearchForm";
 import { getCategories, getRegions } from "@/lib/data";
-import { localized, type CategoryKind } from "@/lib/types";
-
-const SECTIONS: { kind: CategoryKind; key: "services" | "equipment" | "materials" }[] = [
-  { kind: "service", key: "services" },
-  { kind: "equipment", key: "equipment" },
-  { kind: "material", key: "materials" },
-];
+import { CATEGORY_SECTIONS, localized } from "@/lib/types";
 
 export default async function HomePage() {
   const t = await getTranslations("home");
@@ -27,7 +21,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {SECTIONS.map(({ kind, key }) => (
+      {CATEGORY_SECTIONS.map(({ kind, key }) => (
         <section key={kind} className="grid gap-3">
           <h2 className="text-xl font-semibold">{t(key)}</h2>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">

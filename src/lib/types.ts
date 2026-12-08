@@ -19,8 +19,16 @@ export type Region = {
   name_ky: string;
 };
 
-/** Вид каталога: работы (бригады и мастера), техника, материалы. */
-export type CategoryKind = "service" | "equipment" | "material";
+/** Вид каталога: работы (бригады и мастера), специалисты (инженеры), техника, материалы. */
+export type CategoryKind = "service" | "specialist" | "equipment" | "material";
+
+/** Разделы каталога в порядке показа и ключ заголовка в messages/*.json (home.*). */
+export const CATEGORY_SECTIONS: { kind: CategoryKind; key: "services" | "specialists" | "equipment" | "materials" }[] = [
+  { kind: "service", key: "services" },
+  { kind: "specialist", key: "specialists" },
+  { kind: "equipment", key: "equipment" },
+  { kind: "material", key: "materials" },
+];
 
 export type Category = {
   id: number;

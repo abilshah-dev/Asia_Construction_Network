@@ -1,3 +1,4 @@
+import { CategoryOptions } from "@/components/CategoryOptions";
 import { getLocale, getTranslations } from "next-intl/server";
 import { localized, type Category, type Region } from "@/lib/types";
 
@@ -16,11 +17,7 @@ export async function SearchForm(props: {
         <span className="text-muted">{t("what")}</span>
         <select name="category" defaultValue={props.category ?? ""} className="field">
           <option value="">{t("any")}</option>
-          {props.categories.map((c) => (
-            <option key={c.id} value={c.slug}>
-              {c.icon} {localized(c, "name", locale)}
-            </option>
-          ))}
+          <CategoryOptions categories={props.categories} />
         </select>
       </label>
       <label className="grid gap-1 text-sm">

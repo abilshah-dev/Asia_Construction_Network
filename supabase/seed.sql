@@ -1,11 +1,20 @@
 -- Сгенерировано scripts/make-seed.ts. Не править руками.
+-- Можно запускать повторно: справочники обновятся, демо-исполнители не задублируются.
 insert into markets (code, name_ru, name_ky, currency, locales) values
-  ('kg', 'Кыргызстан', 'Кыргызстан', 'KGS', '{ru,ky}');
+  ('kg', 'Кыргызстан', 'Кыргызстан', 'KGS', '{ru,ky}')
+on conflict (code) do update set name_ru = excluded.name_ru, name_ky = excluded.name_ky, currency = excluded.currency, locales = excluded.locales;
 
 insert into regions (id, market_code, slug, name_ru, name_ky) values
   (1, 'kg', 'bishkek', 'Бишкек', 'Бишкек'),
   (2, 'kg', 'chui', 'Чуйская область', 'Чүй облусу'),
-  (3, 'kg', 'osh', 'Ош', 'Ош');
+  (3, 'kg', 'osh', 'Ош', 'Ош'),
+  (4, 'kg', 'osh-region', 'Ошская область', 'Ош облусу'),
+  (5, 'kg', 'jalal-abad', 'Джалал-Абадская область', 'Жалал-Абад облусу'),
+  (6, 'kg', 'issyk-kul', 'Иссык-Кульская область', 'Ысык-Көл облусу'),
+  (7, 'kg', 'naryn', 'Нарынская область', 'Нарын облусу'),
+  (8, 'kg', 'talas', 'Таласская область', 'Талас облусу'),
+  (9, 'kg', 'batken', 'Баткенская область', 'Баткен облусу')
+on conflict (id) do update set market_code = excluded.market_code, slug = excluded.slug, name_ru = excluded.name_ru, name_ky = excluded.name_ky;
 
 insert into categories (id, slug, kind, icon, name_ru, name_ky) values
   (1, 'construction', 'service', '🧱', 'Строительство под ключ', 'Ачкычка чейин курулуш'),
@@ -19,7 +28,19 @@ insert into categories (id, slug, kind, icon, name_ru, name_ky) values
   (9, 'dump-truck', 'equipment', '🚛', 'Самосвалы', 'Самосвалдар'),
   (10, 'concrete-mixer', 'equipment', '🌀', 'Миксеры и бетононасосы', 'Миксерлер жана бетон насостору'),
   (11, 'sand-gravel', 'material', '⛰️', 'Песок, щебень, ПГС', 'Кум, шагыл, КША'),
-  (12, 'concrete', 'material', '🪨', 'Бетон и раствор', 'Бетон жана эритме');
+  (12, 'concrete', 'material', '🪨', 'Бетон и раствор', 'Бетон жана эритме'),
+  (13, 'cleaning', 'service', '🧹', 'Клининг и уборка', 'Тазалоо кызматы'),
+  (14, 'debris-removal', 'service', '🚮', 'Вывоз строительного мусора', 'Курулуш таштандысын чыгаруу'),
+  (15, 'foreman', 'specialist', '👷', 'Прораб', 'Прораб'),
+  (16, 'surveyor', 'specialist', '📐', 'Геодезист', 'Геодезист'),
+  (17, 'safety-engineer', 'specialist', '🦺', 'Инженер по охране труда и ТБ (ОТиТБ)', 'Эмгекти коргоо жана коопсуздук техникасы боюнча инженер'),
+  (18, 'electrical-engineer', 'specialist', '🔌', 'Инженер-электрик', 'Электр инженери'),
+  (19, 'plumbing-engineer', 'specialist', '🚰', 'Инженер-сантехник (ВиК)', 'Сантехника инженери'),
+  (20, 'road-engineer', 'specialist', '🛣️', 'Инженер-дорожник', 'Жол инженери'),
+  (21, 'hydraulic-engineer', 'specialist', '💧', 'Инженер-гидротехник', 'Гидротехник инженер'),
+  (22, 'structural-engineer', 'specialist', '📏', 'Инженер-конструктор', 'Конструктор инженер'),
+  (23, 'estimator', 'specialist', '🧮', 'Сметчик', 'Сметачы')
+on conflict (id) do update set slug = excluded.slug, kind = excluded.kind, icon = excluded.icon, name_ru = excluded.name_ru, name_ky = excluded.name_ky;
 
 insert into providers (id, market_code, type, name, description_ru, description_ky, phone, telegram_username, whatsapp, experience_years, price_from, price_unit_ru, price_unit_ky, verified, rating, status) values
   ('d1a7c1e2-0000-4000-8000-000000000001', 'kg', 'brigade', 'Бригада «Ала-Тоо Строй»', 'Бригада из 8 человек. Частные дома под ключ: фундамент, кладка, кровля. Работаем по договору.', '8 кишиден турган бригада. Жеке үйлөр ачкычка чейин: пайдубал, кыш калоо, чатыр. Келишим менен иштейбиз.', '+996 700 000 001', null, '+996700000001', 12, 3500, 'за м²', 'м² үчүн', true, 4.8, 'published'),
@@ -29,7 +50,9 @@ insert into providers (id, market_code, type, name, description_ru, description_
   ('d1a7c1e2-0000-4000-8000-000000000005', 'kg', 'equipment', 'Автокран 25 т', 'Монтаж плит перекрытия, разгрузка, подъём грузов до 25 тонн.', 'Жабуу плиталарын монтаждоо, жүк түшүрүү, 25 тоннага чейин көтөрүү.', '+996 700 000 005', null, null, 15, 3500, 'в час', 'саатына', false, null, 'published'),
   ('d1a7c1e2-0000-4000-8000-000000000006', 'kg', 'supplier', 'Карьер «Чуй Кум»', 'Песок, щебень, ПГС с доставкой самосвалом от 10 тонн.', 'Кум, шагыл, КША 10 тоннадан баштап самосвал менен жеткирүү.', '+996 700 000 006', null, '+996700000006', 8, 450, 'за тонну', 'тоннасы', true, 4.5, 'published'),
   ('d1a7c1e2-0000-4000-8000-000000000007', 'kg', 'specialist', 'Бакыт, сварщик', 'Ворота, навесы, заборы, металлокаркасы. Свой генератор.', 'Дарбаза, тосмо, кашаа, темир каркастар. Өз генераторум бар.', '+996 700 000 007', null, null, 9, null, null, null, false, 4.4, 'published'),
-  ('d1a7c1e2-0000-4000-8000-000000000008', 'kg', 'supplier', 'БСУ «Бетон Плюс»', 'Товарный бетон М200–М400 с миксером и бетононасосом.', 'М200–М400 товардык бетон миксер жана бетон насосу менен.', '+996 700 000 008', null, null, 6, 4200, 'за м³', 'м³ үчүн', true, 4.6, 'published');
+  ('d1a7c1e2-0000-4000-8000-000000000008', 'kg', 'supplier', 'БСУ «Бетон Плюс»', 'Товарный бетон М200–М400 с миксером и бетононасосом.', 'М200–М400 товардык бетон миксер жана бетон насосу менен.', '+996 700 000 008', null, null, 6, 4200, 'за м³', 'м³ үчүн', true, 4.6, 'published'),
+  ('d1a7c1e2-0000-4000-8000-000000000009', 'kg', 'specialist', 'Нурлан, геодезист', 'Вынос осей и границ участка, исполнительная съёмка, топосъёмка. Свой тахеометр и GPS.', 'Огуларды жана жер тилкесинин чектерин белгилөө, аткаруу жана топографиялык тартуу. Өз тахеометрим жана GPS бар.', '+996 700 000 009', null, '+996700000009', 11, 5000, 'за выезд', 'чыгуу үчүн', true, 4.8, 'published')
+on conflict do nothing;
 
 insert into provider_categories (provider_id, category_id) values
   ('d1a7c1e2-0000-4000-8000-000000000001', 1),
@@ -43,7 +66,9 @@ insert into provider_categories (provider_id, category_id) values
   ('d1a7c1e2-0000-4000-8000-000000000006', 9),
   ('d1a7c1e2-0000-4000-8000-000000000007', 6),
   ('d1a7c1e2-0000-4000-8000-000000000008', 12),
-  ('d1a7c1e2-0000-4000-8000-000000000008', 10);
+  ('d1a7c1e2-0000-4000-8000-000000000008', 10),
+  ('d1a7c1e2-0000-4000-8000-000000000009', 16)
+on conflict do nothing;
 
 insert into provider_regions (provider_id, region_id) values
   ('d1a7c1e2-0000-4000-8000-000000000001', 1),
@@ -59,7 +84,11 @@ insert into provider_regions (provider_id, region_id) values
   ('d1a7c1e2-0000-4000-8000-000000000006', 2),
   ('d1a7c1e2-0000-4000-8000-000000000007', 3),
   ('d1a7c1e2-0000-4000-8000-000000000008', 1),
-  ('d1a7c1e2-0000-4000-8000-000000000008', 2);
+  ('d1a7c1e2-0000-4000-8000-000000000008', 2),
+  ('d1a7c1e2-0000-4000-8000-000000000009', 1),
+  ('d1a7c1e2-0000-4000-8000-000000000009', 2),
+  ('d1a7c1e2-0000-4000-8000-000000000009', 4)
+on conflict do nothing;
 
 select setval('regions_id_seq', (select max(id) from regions));
 select setval('categories_id_seq', (select max(id) from categories));

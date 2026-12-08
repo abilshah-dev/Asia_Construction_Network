@@ -1,3 +1,4 @@
+import { CategoryOptions } from "@/components/CategoryOptions";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ActionForm, Field } from "@/components/ActionForm";
 import { submitProvider } from "@/lib/actions";
@@ -35,9 +36,7 @@ export default async function JoinPage() {
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={`${t("form.category")} *`}>
             <select name="category" required className="field">
-              {categories.map((c) => (
-                <option key={c.id} value={c.slug}>{c.icon} {localized(c, "name", locale)}</option>
-              ))}
+              <CategoryOptions categories={categories} />
             </select>
           </Field>
           <Field label={t("form.region")}>

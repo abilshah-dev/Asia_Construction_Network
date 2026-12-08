@@ -11,20 +11,27 @@ const q = (v: unknown): string => {
   return `'${String(v).replaceAll("'", "''")}'`;
 };
 
-const rows = (table: string, items: Record<string, unknown>[]) => {
+/**
+ * insert ... values. Файл можно запускать повторно на рабочей базе:
+ * справочники (key = первичный ключ) обновляются, остальные строки добавляются, только если их ещё нет.
+ */
+const rows = (table: string, items: Record<string, unknown>[], key?: string) => {
   const cols = Object.keys(items[0]);
   const values = items.map((i) => `  (${cols.map((c) => q(i[c])).join(", ")})`).join(",\n");
-  return `insert into ${table} (${cols.join(", ")}) values\n${values};\n`;
+  const onConflict = key
+    ? `on conflict (${key}) do update set ${cols.filter((c) => c !== key).map((c) => `${c} = excluded.${c}`).join(", ")}`
+    : "on conflict do nothing";
+  return `insert into ${table} (${cols.join(", ")}) values\n${values}\n${onConflict};\n`;
 };
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const providerRows = providers.map(({ category_ids, region_ids, ...p }) => ({ ...p, status: "published" }));
 
 const sql = [
-  "-- Сгенерировано scripts/make-seed.ts. Не править руками.",
-  rows("markets", markets),
-  rows("regions", regions),
-  rows("categories", categories),
+  "-- Сгенерировано scripts/make-seed.ts. Не править руками.\n-- Можно запускать повторно: справочники обновятся, демо-исполнители не задублируются.",
+  rows("markets", markets, "code"),
+  rows("regions", regions, "id"),
+  rows("categories", categories, "id"),
   rows("providers", providerRows),
   rows("provider_categories", providers.flatMap((p) => p.category_ids.map((id) => ({ provider_id: p.id, category_id: id })))),
   rows("provider_regions", providers.flatMap((p) => p.region_ids.map((id) => ({ provider_id: p.id, region_id: id })))),
