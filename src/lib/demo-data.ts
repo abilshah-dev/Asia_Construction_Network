@@ -12,6 +12,12 @@ export const regions: Region[] = [
   { id: 1, market_code: "kg", slug: "bishkek", name_ru: "Бишкек", name_ky: "Бишкек" },
   { id: 2, market_code: "kg", slug: "chui", name_ru: "Чуйская область", name_ky: "Чүй облусу" },
   { id: 3, market_code: "kg", slug: "osh", name_ru: "Ош", name_ky: "Ош" },
+  { id: 4, market_code: "kg", slug: "osh-region", name_ru: "Ошская область", name_ky: "Ош облусу" },
+  { id: 5, market_code: "kg", slug: "jalal-abad", name_ru: "Джалал-Абадская область", name_ky: "Жалал-Абад облусу" },
+  { id: 6, market_code: "kg", slug: "issyk-kul", name_ru: "Иссык-Кульская область", name_ky: "Ысык-Көл облусу" },
+  { id: 7, market_code: "kg", slug: "naryn", name_ru: "Нарынская область", name_ky: "Нарын облусу" },
+  { id: 8, market_code: "kg", slug: "talas", name_ru: "Таласская область", name_ky: "Талас облусу" },
+  { id: 9, market_code: "kg", slug: "batken", name_ru: "Баткенская область", name_ky: "Баткен облусу" },
 ];
 
 export const categories: Category[] = [
@@ -27,6 +33,18 @@ export const categories: Category[] = [
   { id: 10, slug: "concrete-mixer", kind: "equipment", icon: "🌀", name_ru: "Миксеры и бетононасосы", name_ky: "Миксерлер жана бетон насостору" },
   { id: 11, slug: "sand-gravel", kind: "material", icon: "⛰️", name_ru: "Песок, щебень, ПГС", name_ky: "Кум, шагыл, КША" },
   { id: 12, slug: "concrete", kind: "material", icon: "🪨", name_ru: "Бетон и раствор", name_ky: "Бетон жана эритме" },
+  { id: 13, slug: "cleaning", kind: "service", icon: "🧹", name_ru: "Клининг и уборка", name_ky: "Тазалоо кызматы" },
+  { id: 14, slug: "debris-removal", kind: "service", icon: "🚮", name_ru: "Вывоз строительного мусора", name_ky: "Курулуш таштандысын чыгаруу" },
+  // Специалисты: инженеры и ИТР, в том числе с сертификатами.
+  { id: 15, slug: "foreman", kind: "specialist", icon: "👷", name_ru: "Прораб", name_ky: "Прораб" },
+  { id: 16, slug: "surveyor", kind: "specialist", icon: "📐", name_ru: "Геодезист", name_ky: "Геодезист" },
+  { id: 17, slug: "safety-engineer", kind: "specialist", icon: "🦺", name_ru: "Инженер по охране труда и ТБ (ОТиТБ)", name_ky: "Эмгекти коргоо жана коопсуздук техникасы боюнча инженер" },
+  { id: 18, slug: "electrical-engineer", kind: "specialist", icon: "🔌", name_ru: "Инженер-электрик", name_ky: "Электр инженери" },
+  { id: 19, slug: "plumbing-engineer", kind: "specialist", icon: "🚰", name_ru: "Инженер-сантехник (ВиК)", name_ky: "Сантехника инженери" },
+  { id: 20, slug: "road-engineer", kind: "specialist", icon: "🛣️", name_ru: "Инженер-дорожник", name_ky: "Жол инженери" },
+  { id: 21, slug: "hydraulic-engineer", kind: "specialist", icon: "💧", name_ru: "Инженер-гидротехник", name_ky: "Гидротехник инженер" },
+  { id: 22, slug: "structural-engineer", kind: "specialist", icon: "📏", name_ru: "Инженер-конструктор", name_ky: "Конструктор инженер" },
+  { id: 23, slug: "estimator", kind: "specialist", icon: "🧮", name_ru: "Сметчик", name_ky: "Сметачы" },
 ];
 
 export const providers: Provider[] = [
@@ -181,5 +199,24 @@ export const providers: Provider[] = [
     rating: 4.6,
     category_ids: [12, 10],
     region_ids: [1, 2],
+  },
+  {
+    id: "d1a7c1e2-0000-4000-8000-000000000009",
+    market_code: "kg",
+    type: "specialist",
+    name: "Нурлан, геодезист",
+    description_ru: "Вынос осей и границ участка, исполнительная съёмка, топосъёмка. Свой тахеометр и GPS.",
+    description_ky: "Огуларды жана жер тилкесинин чектерин белгилөө, аткаруу жана топографиялык тартуу. Өз тахеометрим жана GPS бар.",
+    phone: "+996 700 000 009",
+    telegram_username: null,
+    whatsapp: "+996700000009",
+    experience_years: 11,
+    price_from: 5000,
+    price_unit_ru: "за выезд",
+    price_unit_ky: "чыгуу үчүн",
+    verified: true,
+    rating: 4.8,
+    category_ids: [16],
+    region_ids: [1, 2, 4],
   },
 ];

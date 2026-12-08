@@ -1,18 +1,24 @@
 // Telegram-бот. Работает через webhook: Telegram присылает сообщения на /api/telegram.
 // Бот не хранит состояние: язык и выбранная категория передаются в callback_data кнопок.
 //
-// Сценарий: /start → выбор языка → категория → регион → список исполнителей со ссылками.
+// Сценарий: /start → выбор языка → раздел (работы, специалисты, техника, материалы) → категория → регион
+// → список исполнителей со ссылками.
 
 import "server-only";
 import { Bot, InlineKeyboard } from "grammy";
 import { getCategories, getRegions, searchProviders } from "./data";
-import { localized, type Locale } from "./types";
+import { CATEGORY_SECTIONS, localized, type CategoryKind, type Locale } from "./types";
 
 const TEXT = {
   ru: {
     hello: "Здравствуйте! Здесь можно найти бригаду, мастера, спецтехнику или материалы с доставкой.\n\nЧто вам нужно?",
+    category: "Выберите категорию:",
     region: "В каком регионе?",
     anyRegion: "Все регионы",
+    services: "🧱 Работы",
+    specialists: "👷 Специалисты",
+    equipment: "🚜 Спецтехника",
+    materials: "⛰️ Материалы",
     found: "Нашли исполнителей:",
     none: "Пока никого не нашли. Оставьте заявку, и мы подберём исполнителя.",
     request: "📝 Оставить заявку",
@@ -23,8 +29,13 @@ const TEXT = {
   },
   ky: {
     hello: "Саламатсызбы! Бул жерден бригада, уста, атайын техника же жеткирүү менен материалдарды таба аласыз.\n\nСизге эмне керек?",
+    category: "Категорияны тандаңыз:",
     region: "Кайсы аймакта?",
     anyRegion: "Бардык аймактар",
+    services: "🧱 Жумуштар",
+    specialists: "👷 Адистер",
+    equipment: "🚜 Атайын техника",
+    materials: "⛰️ Материалдар",
     found: "Аткаруучулар табылды:",
     none: "Азырынча эч ким табылган жок. Өтүнмө калтырыңыз, биз аткаруучу табабыз.",
     request: "📝 Өтүнмө калтыруу",
@@ -38,9 +49,18 @@ const TEXT = {
 const siteUrl = () => process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 const loc = (v: string | undefined): Locale => (v === "ky" ? "ky" : "ru");
 
-async function categoriesKeyboard(locale: Locale) {
+function sectionsKeyboard(locale: Locale) {
   const kb = new InlineKeyboard();
-  (await getCategories()).forEach((c, i) => {
+  CATEGORY_SECTIONS.forEach(({ kind, key }, i) => {
+    kb.text(TEXT[locale][key], `k:${locale}:${kind}`);
+    if (i % 2 === 1) kb.row();
+  });
+  return kb;
+}
+
+async function categoriesKeyboard(locale: Locale, kind: CategoryKind) {
+  const kb = new InlineKeyboard();
+  (await getCategories(kind)).forEach((c, i) => {
     kb.text(`${c.icon} ${localized(c, "name", locale)}`, `c:${locale}:${c.slug}`);
     if (i % 2 === 1) kb.row();
   });
@@ -61,11 +81,20 @@ export function getBot(): Bot | null {
     }),
   );
 
-  // Выбран язык → показать категории.
+  // Выбран язык → показать разделы.
   bot.callbackQuery(/^l:(\w+)$/, async (ctx) => {
     const locale = loc(ctx.match[1]);
     await ctx.answerCallbackQuery();
-    await ctx.reply(TEXT[locale].hello, { reply_markup: await categoriesKeyboard(locale) });
+    await ctx.reply(TEXT[locale].hello, { reply_markup: sectionsKeyboard(locale) });
+  });
+
+  // Выбран раздел → показать его категории.
+  bot.callbackQuery(/^k:(\w+):(\w+)$/, async (ctx) => {
+    const locale = loc(ctx.match[1]);
+    const section = CATEGORY_SECTIONS.find((s) => s.kind === ctx.match[2]);
+    await ctx.answerCallbackQuery();
+    if (!section) return;
+    await ctx.reply(TEXT[locale].category, { reply_markup: await categoriesKeyboard(locale, section.kind) });
   });
 
   // Выбрана категория → показать регионы.
