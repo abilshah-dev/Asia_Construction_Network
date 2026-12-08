@@ -3,8 +3,8 @@ import type { MetadataRoute } from "next";
 // PWA: сайт можно «установить» на телефон как приложение.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Asia Construction Network",
-    short_name: "ACN",
+    name: "AsCoNet",
+    short_name: "AsCoNet",
     description: "Бригады, техника и материалы для стройки и ремонта",
     start_url: "/",
     display: "standalone",

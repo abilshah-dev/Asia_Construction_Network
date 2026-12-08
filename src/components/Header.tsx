@@ -14,7 +14,7 @@ export async function Header() {
       <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
         <Link href="/" className="mr-auto flex items-center gap-2 font-bold">
           <span className="grid size-8 place-items-center rounded-lg bg-brand text-white">A</span>
-          <span className="hidden sm:inline">{t("app.name")}</span>
+          <span>{t("app.name")}</span>
         </Link>
         <nav className="flex items-center gap-1 text-sm sm:gap-3">
           <Link href="/catalog" className="rounded px-1.5 py-1 hover:text-brand sm:px-2">{t("nav.catalog")}</Link>
