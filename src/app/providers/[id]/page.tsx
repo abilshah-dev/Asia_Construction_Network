@@ -32,6 +32,12 @@ export default async function ProviderPage({ params }: PageProps<"/providers/[id
           </div>
         </div>
         <p>{localized(provider, "description", locale)}</p>
+        {provider.experience && (
+          <div>
+            <h2 className="mb-1 font-semibold">{t("provider.experience")}</h2>
+            <p className="whitespace-pre-line text-sm">{provider.experience}</p>
+          </div>
+        )}
         <p className="text-lg font-semibold">
           {provider.price_from
             ? t("catalog.from", { price: provider.price_from.toLocaleString("ru-RU"), unit: localized(provider, "price_unit", locale) })

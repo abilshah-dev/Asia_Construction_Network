@@ -20,6 +20,7 @@ export function ActionForm(props: {
     <form action={formAction} className="card grid gap-4">
       {props.children}
       {state.status === "invalid" && <p className="text-sm text-red-600">{t("required")}</p>}
+      {state.status === "files" && <p className="text-sm text-red-600">{t("filesError")}</p>}
       {state.status === "error" && <p className="text-sm text-red-600">{t("error")}</p>}
       <button className="btn justify-self-start" disabled={pending}>
         {pending ? t("sending") : t("submit")}
