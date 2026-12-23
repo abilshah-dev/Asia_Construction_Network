@@ -12,16 +12,16 @@ export async function SearchForm(props: {
   const t = await getTranslations("home");
   const locale = (await getLocale()) as "ru" | "ky";
   return (
-    <form action="/catalog" className="grid gap-3 sm:grid-cols-[2fr_1.4fr_auto]">
+    <form action="/catalog" className="grid gap-4 sm:grid-cols-[2fr_1.4fr_auto]">
       <label className="grid gap-1 text-sm">
-        <span className="text-muted">{t("what")}</span>
+        <span className="font-medium">{t("what")}</span>
         <select name="category" defaultValue={props.category ?? ""} className="field">
           <option value="">{t("any")}</option>
           <CategoryOptions categories={props.categories} />
         </select>
       </label>
       <label className="grid gap-1 text-sm">
-        <span className="text-muted">{t("where")}</span>
+        <span className="font-medium">{t("where")}</span>
         <select name="region" defaultValue={props.region ?? ""} className="field">
           <option value="">{t("anyRegion")}</option>
           {props.regions.map((r) => (
@@ -31,7 +31,7 @@ export async function SearchForm(props: {
           ))}
         </select>
       </label>
-      <button className="btn self-end py-3">{t("search")}</button>
+      <button className="btn h-12 self-end px-8 text-lg">{t("search")}</button>
     </form>
   );
 }

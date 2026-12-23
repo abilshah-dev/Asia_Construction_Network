@@ -16,14 +16,14 @@ export default async function JoinPage() {
   const categoryOptions = categories.map((c) => ({
     slug: c.slug,
     kind: c.kind,
-    label: `${c.icon} ${localized(c, "name", locale)}`,
+    label: localized(c, "name", locale),
   }));
 
   return (
-    <div className="mx-auto grid max-w-xl gap-4">
-      <div>
-        <h1 className="text-2xl font-bold">{t("form.joinTitle")}</h1>
-        <p className="text-muted">{t("form.joinText")}</p>
+    <div className="page grid max-w-2xl gap-6 py-8 sm:py-14">
+      <div className="grid gap-3">
+        <h1 className="title">{t("form.joinTitle")}</h1>
+        <p className="text-lg text-muted">{t("form.joinText")}</p>
       </div>
       <ActionForm action={submitProvider} doneText={t("form.joinDone")}>
         <Field label={`${t("form.name")} *`}>
@@ -48,7 +48,7 @@ export default async function JoinPage() {
         <Field label={t("form.about")}>
           <textarea name="about" rows={3} className="field" />
         </Field>
-        <fieldset className="grid gap-3 rounded-lg border border-black/10 p-3 dark:border-white/10">
+        <fieldset className="grid min-w-0 gap-3 rounded-lg border border-border p-4">
           <legend className="px-1 text-sm font-medium">{t("form.experienceTitle")}</legend>
           <Field label={t("form.experienceYears")}>
             <input name="experience_years" type="number" min={0} max={70} inputMode="numeric" className="field sm:max-w-40" />

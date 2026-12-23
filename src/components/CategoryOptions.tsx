@@ -12,7 +12,7 @@ export async function CategoryOptions({ categories }: { categories: Category[] }
       <optgroup key={kind} label={t(key)}>
         {items.map((c) => (
           <option key={c.id} value={c.slug}>
-            {c.icon} {localized(c, "name", locale)}
+            {localized(c, "name", locale)}
           </option>
         ))}
       </optgroup>

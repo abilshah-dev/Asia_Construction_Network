@@ -16,10 +16,10 @@ export default async function RequestPage({ searchParams }: PageProps<"/request"
   const [categories, regions] = await Promise.all([getCategories(), getRegions()]);
 
   return (
-    <div className="mx-auto grid max-w-xl gap-4">
-      <div>
-        <h1 className="text-2xl font-bold">{t("requestTitle")}</h1>
-        <p className="text-muted">{t("requestText")}</p>
+    <div className="page grid max-w-2xl gap-6 py-8 sm:py-14">
+      <div className="grid gap-3">
+        <h1 className="title">{t("requestTitle")}</h1>
+        <p className="text-lg text-muted">{t("requestText")}</p>
       </div>
       <ActionForm action={submitRequest} doneText={t("requestDone")}>
         <div className="grid gap-4 sm:grid-cols-2">
