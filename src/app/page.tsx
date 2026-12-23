@@ -43,12 +43,12 @@ export default async function HomePage() {
               <h2 className="font-display text-3xl font-extrabold leading-none">{t(key)}</h2>
               <ul className="grid grid-cols-2 gap-x-4 gap-y-5 sm:gap-y-1 lg:grid-cols-3">
                 {items.map((c) => (
-                  <li key={c.id}>
+                  <li key={c.id} className="min-w-0">
                     <Link href={`/catalog?category=${c.slug}`} className="group flex flex-col gap-2 rounded-md sm:flex-row sm:items-center sm:gap-3 sm:py-1.5 sm:pr-2">
                       <span className="grid size-12 shrink-0 place-items-center rounded-md bg-tint text-brand-text transition-colors group-hover:bg-brand group-hover:text-white">
                         <CategoryIcon slug={c.slug} fallback={c.icon} />
                       </span>
-                      <span className="min-w-0 font-medium leading-tight group-hover:text-brand-text">{localized(c, "name", locale)}</span>
+                      <span className="min-w-0 max-w-full font-medium leading-tight break-words hyphens-auto group-hover:text-brand-text">{localized(c, "name", locale)}</span>
                     </Link>
                   </li>
                 ))}
