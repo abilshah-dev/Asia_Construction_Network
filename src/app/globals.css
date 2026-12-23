@@ -1,24 +1,54 @@
 @import "tailwindcss";
 
+/* Палитра: бетон и дневное небо, глубокий синий «чертежа», сигнальный оранжевый. */
 :root {
-  --background: #f7f6f3;
+  color-scheme: light;
+  --background: #f3f6f7;
   --surface: #ffffff;
-  --foreground: #1c1b19;
-  --muted: #6b675f;
-  --border: #e4e1da;
-  --brand: #e8590c;
-  --brand-dark: #c2410c;
+  --foreground: #12252f;
+  --muted: #52646e;
+  --border: #d5dee2;
+  --tint: #e6edf0;
+  --brand: #d4480a;
+  --brand-dark: #b23a05;
+  --brand-text: #c03f06;
+  --ink: #12303f;
+
+  /* Рисунок стройки на главной */
+  --sky: #d9eaf0;
+  --mount-far: #b4cfda;
+  --mount-near: #86adbd;
+  --hill: #4f7f92;
+  --snow: #ffffff;
+  --ground: #12303f;
+  --concrete: #eef2f3;
+  --concrete-shade: #c3d0d6;
+  --glass: #3c6f85;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #141311;
-    --surface: #1e1c19;
-    --foreground: #f1eee8;
-    --muted: #a39e94;
-    --border: #34312c;
-    --brand: #fb8a3c;
-    --brand-dark: #f97316;
+    color-scheme: dark;
+    --background: #0e181e;
+    --surface: #16242c;
+    --foreground: #e8eff2;
+    --muted: #9cafb9;
+    --border: #2a3c47;
+    --tint: #20323c;
+    --brand: #d4480a;
+    --brand-dark: #ea5a18;
+    --brand-text: #ff9259;
+    --ink: #0a2733;
+
+    --sky: #15303d;
+    --mount-far: #2a4e5f;
+    --mount-near: #1f4050;
+    --hill: #173442;
+    --snow: #55798a;
+    --ground: #0a151b;
+    --concrete: #b9c8cf;
+    --concrete-shade: #7f959f;
+    --glass: #f0bd6a;
   }
 }
 
@@ -28,9 +58,13 @@
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-border: var(--border);
+  --color-tint: var(--tint);
   --color-brand: var(--brand);
   --color-brand-dark: var(--brand-dark);
-  --font-sans: var(--font-inter);
+  --color-brand-text: var(--brand-text);
+  --color-ink: var(--ink);
+  --font-sans: var(--font-golos);
+  --font-display: var(--font-fira);
 }
 
 body {
@@ -38,15 +72,46 @@ body {
   color: var(--foreground);
 }
 
-.field {
-  @apply w-full rounded-lg border border-border bg-surface px-3 py-2.5 text-base outline-none focus:border-brand;
+:focus-visible {
+  outline: 3px solid var(--brand-text);
+  outline-offset: 2px;
 }
-.btn {
-  @apply inline-flex items-center justify-center rounded-lg bg-brand px-5 py-2.5 font-semibold text-white transition hover:bg-brand-dark disabled:opacity-60;
+
+/* В слое components, чтобы утилиты Tailwind в разметке могли их уточнять. */
+@layer components {
+  .page {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+  }
+  .title {
+    @apply font-display text-4xl font-extrabold leading-none text-balance sm:text-5xl;
+  }
+  .heading {
+    @apply font-display text-3xl font-extrabold leading-none text-balance sm:text-4xl;
+  }
+  .field {
+    @apply w-full rounded-md border border-border bg-surface px-3 py-2.5 text-base focus:border-brand;
+  }
+  select.field {
+    @apply h-12;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-brand px-5 py-3 font-semibold text-white transition-colors hover:bg-brand-dark disabled:opacity-60;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-md border border-border bg-surface px-5 py-3 font-semibold transition-colors hover:border-brand;
+  }
+  .card {
+    @apply rounded-lg border border-border bg-surface p-5;
+  }
 }
-.btn-ghost {
-  @apply inline-flex items-center justify-center rounded-lg border border-border bg-surface px-4 py-2.5 font-medium transition hover:border-brand;
+
+/* Крановая тележка медленно ходит по стреле. */
+@media (prefers-reduced-motion: no-preference) {
+  .crane-trolley {
+    animation: trolley 16s ease-in-out infinite alternate;
+  }
 }
-.card {
-  @apply rounded-xl border border-border bg-surface p-5;
+@keyframes trolley {
+  from { transform: translateX(0); }
+  to { transform: translateX(140px); }
 }

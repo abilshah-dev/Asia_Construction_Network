@@ -56,7 +56,7 @@ export function ProviderTypeFields({ categories }: { categories: CategoryOption[
         </Field>
       </div>
 
-      <fieldset className="grid gap-3 rounded-lg border border-black/10 p-3 dark:border-white/10">
+      <fieldset className="grid min-w-0 gap-3 rounded-lg border border-border p-4">
         <legend className="px-1 text-sm font-medium">{t("documents")}</legend>
         <p className="text-xs text-muted">{t("documentsHint")}</p>
         {docs.map((doc) => (
@@ -66,7 +66,7 @@ export function ProviderTypeFields({ categories }: { categories: CategoryOption[
               name={`doc_${doc}`}
               multiple
               accept={ALLOWED_FILE_TYPES.join(",")}
-              className="text-sm file:mr-3 file:rounded-md file:border-0 file:bg-brand/10 file:px-3 file:py-1.5 file:text-sm"
+              className="w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-tint file:px-3 file:py-1.5 file:text-sm"
               onChange={async (e) => {
                 const list = await shrinkFiles(e);
                 setSizes((prev) => ({ ...prev, [doc]: list }));
@@ -75,7 +75,7 @@ export function ProviderTypeFields({ categories }: { categories: CategoryOption[
           </Field>
         ))}
         {count > 0 && (
-          <p className={`text-xs ${tooMuch ? "text-red-600" : "text-muted"}`}>
+          <p className={`text-xs ${tooMuch ? "text-red-600 dark:text-red-400" : "text-muted"}`}>
             {t("filesSummary", { count, size: (total / 1024 / 1024).toFixed(1) })}
             {tooMuch && ` ${t("filesTooMuch", { max: MAX_FILES, mb: MAX_FILES_TOTAL_BYTES / 1024 / 1024 })}`}
           </p>

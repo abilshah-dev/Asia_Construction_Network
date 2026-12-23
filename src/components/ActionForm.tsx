@@ -17,11 +17,11 @@ export function ActionForm(props: {
     return <div className="card border-green-600/40 bg-green-600/5 text-center font-medium">✓ {props.doneText}</div>;
   }
   return (
-    <form action={formAction} className="card grid gap-4">
+    <form action={formAction} className="card grid gap-5 sm:p-7">
       {props.children}
-      {state.status === "invalid" && <p className="text-sm text-red-600">{t("required")}</p>}
-      {state.status === "files" && <p className="text-sm text-red-600">{t("filesError")}</p>}
-      {state.status === "error" && <p className="text-sm text-red-600">{t("error")}</p>}
+      {state.status === "invalid" && <p className="text-sm text-red-600 dark:text-red-400">{t("required")}</p>}
+      {state.status === "files" && <p className="text-sm text-red-600 dark:text-red-400">{t("filesError")}</p>}
+      {state.status === "error" && <p className="text-sm text-red-600 dark:text-red-400">{t("error")}</p>}
       <button className="btn justify-self-start" disabled={pending}>
         {pending ? t("sending") : t("submit")}
       </button>
@@ -31,8 +31,8 @@ export function ActionForm(props: {
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <label className="grid gap-1 text-sm">
-      <span className="text-muted">{label}</span>
+    <label className="grid min-w-0 gap-1.5 text-sm">
+      <span className="font-medium">{label}</span>
       {children}
     </label>
   );

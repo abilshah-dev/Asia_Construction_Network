@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Бригады, техника и материалы для стройки и ремонта",
     start_url: "/",
     display: "standalone",
-    background_color: "#f7f6f3",
+    background_color: "#f3f6f7",
     theme_color: "#e8590c",
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml" },
