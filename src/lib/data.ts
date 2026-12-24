@@ -62,25 +62,84 @@ function fromRow(row: ProviderRow): Provider {
   };
 }
 
-/** Поиск исполнителей по категории и региону. Проверенные и с высоким рейтингом выше. */
-export async function searchProviders(filter: { categoryId?: number; regionId?: number }): Promise<Provider[]> {
+export const PROVIDERS_PER_PAGE = 24;
+
+/** Только то, что нужно карточке и боту: длинный «Опыт работы» в списках не показываем и не скачиваем. */
+const PROVIDER_LIST_SELECT =
+  "id, market_code, type, name, description_ru, description_ky, phone, telegram_username, whatsapp, " +
+  "experience_years, price_from, price_unit_ru, price_unit_ky, verified, rating, " +
+  "provider_categories(category_id), provider_regions(region_id)";
+
+export type ProviderFilter = {
+  categoryId?: number;
+  regionId?: number;
+  verifiedOnly?: boolean;
+  page?: number;
+  perPage?: number;
+};
+/** page — страница, которую отдали на самом деле; total — сколько исполнителей подошло всего. */
+export type ProviderPage = { items: Provider[]; total: number; page: number };
+
+/**
+ * Поиск исполнителей, одна страница. Проверенные и с высоким рейтингом выше.
+ * Отбор, сортировка и деление на страницы идут в базе: Supabase отдаёт не больше 1000 строк за запрос,
+ * поэтому скачать всех и отфильтровать здесь нельзя, часть исполнителей молча пропадёт.
+ * Если такой страницы нет, возвращается первая.
+ */
+export async function searchProviders(filter: ProviderFilter = {}): Promise<ProviderPage> {
+  const { categoryId, regionId, verifiedOnly, page = 1, perPage = PROVIDERS_PER_PAGE } = filter;
+  const from = (page - 1) * perPage;
   const s = db();
-  let list: Provider[];
   if (!s) {
-    list = demo.providers.filter((p) => p.market_code === MARKET);
-  } else {
-    const { data, error } = await s
-      .from("providers")
-      .select(PROVIDER_SELECT)
-      .eq("market_code", MARKET)
-      .eq("status", "published");
-    if (error) throw error;
-    list = (data as ProviderRow[]).map(fromRow);
+    const list = demo.providers
+      .filter((p) => p.market_code === MARKET)
+      .filter((p) => !categoryId || p.category_ids.includes(categoryId))
+      .filter((p) => !regionId || p.region_ids.includes(regionId))
+      .filter((p) => !verifiedOnly || p.verified)
+      .sort((a, b) => Number(b.verified) - Number(a.verified) || (b.rating ?? 0) - (a.rating ?? 0));
+    if (page > 1 && from >= list.length) return searchProviders({ ...filter, page: 1 });
+    return { items: list.slice(from, from + perPage), total: list.length, page };
   }
-  return list
-    .filter((p) => !filter.categoryId || p.category_ids.includes(filter.categoryId))
-    .filter((p) => !filter.regionId || p.region_ids.includes(filter.regionId))
-    .sort((a, b) => Number(b.verified) - Number(a.verified) || (b.rating ?? 0) - (a.rating ?? 0));
+
+  // Фильтр идёт через отдельные связи by_category и by_region: если фильтровать сами provider_categories,
+  // в карточке останется только искомая категория вместо всех.
+  let select = PROVIDER_LIST_SELECT;
+  if (categoryId) select += ", by_category:provider_categories!inner(category_id)";
+  if (regionId) select += ", by_region:provider_regions!inner(region_id)";
+  let q = s.from("providers").select(select, { count: "exact" }).eq("market_code", MARKET).eq("status", "published");
+  if (categoryId) q = q.eq("by_category.category_id", categoryId);
+  if (regionId) q = q.eq("by_region.region_id", regionId);
+  if (verifiedOnly) q = q.eq("verified", true);
+  const { data, error, count, status } = await q
+    .order("verified", { ascending: false })
+    .order("rating", { ascending: false, nullsFirst: false })
+    .order("id") // при равном рейтинге порядок постоянный, иначе карточки повторялись бы на разных страницах
+    .range(from, from + perPage - 1);
+  // 416: запрошена страница дальше последней. Смотрим на статус: код ошибки в теле ответа приходит не всегда.
+  if (status === 416 && page > 1) return searchProviders({ ...filter, page: 1 });
+  if (error) throw error;
+  return { items: (data as unknown as ProviderRow[]).map(fromRow), total: count ?? 0, page };
+}
+
+/** Сколько опубликованных исполнителей в каждом регионе: id региона → число. Считает база, анкеты не скачиваются. */
+export async function countProvidersByRegion(regions: Region[]): Promise<Map<number, number>> {
+  const s = db();
+  const counts = await Promise.all(
+    regions.map(async (r): Promise<[number, number]> => {
+      if (!s) {
+        return [r.id, demo.providers.filter((p) => p.market_code === MARKET && p.region_ids.includes(r.id)).length];
+      }
+      const { count, error } = await s
+        .from("providers")
+        .select("id, provider_regions!inner(region_id)", { count: "exact", head: true })
+        .eq("market_code", MARKET)
+        .eq("status", "published")
+        .eq("provider_regions.region_id", r.id);
+      if (error) throw error;
+      return [r.id, count ?? 0];
+    }),
+  );
+  return new Map(counts);
 }
 
 export async function getProvider(id: string): Promise<Provider | null> {

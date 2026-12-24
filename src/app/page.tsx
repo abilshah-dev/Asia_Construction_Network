@@ -6,15 +6,19 @@ import { HeroScene } from "@/components/HeroScene";
 import { ProviderCard } from "@/components/ProviderCard";
 import { RegionMap } from "@/components/RegionMap";
 import { SearchForm } from "@/components/SearchForm";
-import { getCategories, getRegions, searchProviders } from "@/lib/data";
+import { countProvidersByRegion, getCategories, getRegions, searchProviders } from "@/lib/data";
 import { CATEGORY_SECTIONS, localized } from "@/lib/types";
 
 export default async function HomePage() {
   const t = await getTranslations("home");
   const nav = await getTranslations("nav");
   const locale = (await getLocale()) as "ru" | "ky";
-  const [categories, regions, providers] = await Promise.all([getCategories(), getRegions(), searchProviders({})]);
-  const featured = providers.filter((p) => p.verified).slice(0, 3);
+  const [categories, regions, { items: featured }] = await Promise.all([
+    getCategories(),
+    getRegions(),
+    searchProviders({ verifiedOnly: true, perPage: 3 }),
+  ]);
+  const regionCounts = await countProvidersByRegion(regions);
 
   return (
     <>
@@ -58,7 +62,7 @@ export default async function HomePage() {
         })}
       </div>
 
-      <RegionMap regions={regions} providers={providers} />
+      <RegionMap regions={regions} counts={regionCounts} />
 
       {featured.length > 0 && (
         <section className="page grid gap-6 pt-14 sm:pt-20">

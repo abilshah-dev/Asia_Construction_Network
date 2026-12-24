@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { MAP_CITIES, MAP_LAKE, MAP_REGIONS, MAP_VIEWBOX } from "@/lib/kg-map";
-import { localized, type Provider, type Region } from "@/lib/types";
+import { localized, type Region } from "@/lib/types";
 
 /** Карта Кыргызстана: область или город ведёт в каталог с этим регионом. Рядом тот же список ссылками. */
-export async function RegionMap({ regions, providers }: { regions: Region[]; providers: Provider[] }) {
+export async function RegionMap({ regions, counts }: { regions: Region[]; counts: Map<number, number> }) {
   const t = await getTranslations("home");
   const locale = (await getLocale()) as "ru" | "ky";
-  const count = (r: Region) => providers.filter((p) => p.region_ids.includes(r.id)).length;
+  const count = (r: Region) => counts.get(r.id) ?? 0;
   // На карте место ограничено: «Чуйская» вместо «Чуйская область».
   const short = (r: Region) => localized(r, "name", locale).replace(/ (область|облусу)$/, "");
 
