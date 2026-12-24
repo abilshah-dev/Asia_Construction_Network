@@ -116,9 +116,10 @@ export function getBot(): Bot | null {
     const [catSlug, regSlug] = [ctx.match[2], ctx.match[3]];
     const t = TEXT[locale];
     const [cats, regs] = await Promise.all([getCategories(), getRegions()]);
-    const list = await searchProviders({
+    const { items: list } = await searchProviders({
       categoryId: cats.find((c) => c.slug === catSlug)?.id,
       regionId: regs.find((r) => r.slug === regSlug)?.id,
+      perPage: 5,
     });
     const params = `category=${catSlug}&region=${regSlug === "all" ? "" : regSlug}`;
     const kb = new InlineKeyboard()
@@ -133,7 +134,7 @@ export function getBot(): Bot | null {
       await ctx.reply(t.none, { reply_markup: kb });
       return;
     }
-    const lines = list.slice(0, 5).map((p) => {
+    const lines = list.map((p) => {
       const price = p.price_from
         ? `\n💰 ${t.from} ${p.price_from.toLocaleString("ru-RU")} ${t.som} ${localized(p, "price_unit", locale)}`.replace("  ", " ")
         : "";

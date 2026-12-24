@@ -41,7 +41,11 @@
     "experience": "Тажрыйбасы {years} жыл",
     "from": "{price} сомдон {unit}",
     "priceOnRequest": "Баасы макулдашуу боюнча",
-    "more": "Толугураак"
+    "more": "Толугураак",
+    "pages": "Каталогдун барактары",
+    "pageOf": "{pages} барактын {page}-барагы",
+    "prev": "Артка",
+    "next": "Кийинки"
   },
   "provider": {
     "call": "Чалуу",

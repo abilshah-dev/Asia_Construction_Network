@@ -41,7 +41,11 @@
     "experience": "Опыт {years, plural, one {# год} few {# года} many {# лет} other {# года}}",
     "from": "от {price} сом {unit}",
     "priceOnRequest": "Цена по договорённости",
-    "more": "Подробнее"
+    "more": "Подробнее",
+    "pages": "Страницы каталога",
+    "pageOf": "Страница {page} из {pages}",
+    "prev": "Назад",
+    "next": "Дальше"
   },
   "provider": {
     "call": "Позвонить",
